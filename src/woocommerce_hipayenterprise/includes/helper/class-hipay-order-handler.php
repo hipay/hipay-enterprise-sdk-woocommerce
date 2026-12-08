@@ -199,10 +199,10 @@ class Hipay_Order_Handler
     {
         $this->plugin->logs->logInfos("### paymentPartiallyRefunded change status: ".$this->order->get_id());
 
-        if ($amount > 0) {
+        if ($transaction->getRefundedAmount() > 0) {
             $this->paymentUpdateStatus('partial-refunded', $reason);
 
-            if ($transaction->getOperation() == null && $transaction->getAttemptId() < 2) {
+            if (wc_format_decimal($amount, wc_get_price_decimals()) > 0 && $transaction->getOperation() == null && $transaction->getAttemptId() < 2) {
                 $refund = array(
                     "amount" => $amount,
                     "reason" => $reason,

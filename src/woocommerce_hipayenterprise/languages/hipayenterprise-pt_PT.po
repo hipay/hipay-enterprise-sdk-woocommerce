@@ -167,3 +167,18 @@ msgstr "A processar o seu pagamento com Google Pay..."
 #: assets/js/blocks/local-payments/google-pay-button.js
 msgid "Unable to initialize Google Pay."
 msgstr "Não foi possível inicializar o Google Pay."
+
+#: includes/admin/class-hipay-admin-post-types.php
+msgctxt "Order status"
+msgid "Partially captured (HiPay)"
+msgstr "Parcialmente capturado (HiPay)"
+
+#: includes/admin/class-hipay-admin-post-types.php
+msgctxt "Order status"
+msgid "Partially refunded (HiPay)"
+msgstr "Parcialmente reembolsado (HiPay)"
+
+#: includes/admin/class-hipay-admin-post-types.php
+msgctxt "Order status"
+msgid "Payment expired (HiPay)"
+msgstr "Pagamento expirado (HiPay)"

@@ -202,7 +202,7 @@ class Hipay_Admin_Post_Types
         // Add Post status for order
         register_post_status('wc-partial-captured',
             array(
-                'label' => 'Partially captured (HiPay)',
+                'label' => _x('Partially captured (HiPay)', 'Order status', 'hipayenterprise'),
                 'public' => true,
                 'exclude_from_search' => false,
                 'show_in_admin_all_list' => true,
@@ -212,7 +212,7 @@ class Hipay_Admin_Post_Types
         );
         register_post_status('wc-partial-refunded',
             array(
-                'label' => 'Partially refunded (HiPay)',
+                'label' => _x('Partially refunded (HiPay)', 'Order status', 'hipayenterprise'),
                 'public' => true,
                 'exclude_from_search' => false,
                 'show_in_admin_all_list' => true,
@@ -222,7 +222,7 @@ class Hipay_Admin_Post_Types
         );
         register_post_status('wc-expired',
             array(
-                'label' => 'Payment expired (HiPay)',
+                'label' => _x('Payment expired (HiPay)', 'Order status', 'hipayenterprise'),
                 'public' => true,
                 'exclude_from_search' => false,
                 'show_in_admin_all_list' => true,
