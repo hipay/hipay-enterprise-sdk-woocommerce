@@ -262,13 +262,7 @@ class Hipay_Gateway_Local_Abstract extends Hipay_Gateway_Abstract
         (is_checkout() || is_add_payment_method_page()) &&
         !is_order_received_page()) ||
         $this->isOrderPayPage()) {
-            wp_localize_script(
-                'hipay-js-front',
-                'hipay_hosted_fields_data',
-                array(
-                    "amount" => $this->getCurrentPaymentContext()['total'],
-                )
-            );
+            $this->localizeHostedFieldsData();
         }
     }
 }

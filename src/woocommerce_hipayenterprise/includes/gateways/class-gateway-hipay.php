@@ -438,13 +438,7 @@ if (!class_exists('WC_Gateway_Hipay')) {
                     )
                 );
 
-                wp_localize_script(
-                    'hipay-js-front',
-                    'hipay_hosted_fields_data',
-                    array(
-                    "amount" => $this->getCurrentPaymentContext()['total'],
-                    )
-                );
+                $this->localizeHostedFieldsData();
             }
         }
 
