@@ -3,7 +3,7 @@
 Plugin Name: WooCommerce HiPay Enterprise
 Plugin URI: https://hipay.com/en/
 Description: WooCommerce Plugin for Hipay Enterprise.
-Version: 2.13.1
+Version: 2.13.0
 Text Domain: hipayenterprise
 Author: HiPay
 Author URI: https://www.hipay.com
