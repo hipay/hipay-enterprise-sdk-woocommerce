@@ -31,5 +31,8 @@ return array (
     'The payment will need to be validated on your Bizum banking application.' => 'Il pagamento dovrà essere convalidato sulla tua applicazione bancaria Bizum.',
     'Please accept the terms and conditions to use Bizum.' => 'Accetta i termini e le condizioni per utilizzare Bizum.',
     'This payment method is not available for your country, currency or order amount.' => 'Questo metodo di pagamento non è disponibile per il tuo paese, valuta o importo dell\'ordine.',
+    "Order status\004Partially captured (HiPay)" => 'Parzialmente incassato (HiPay)',
+    "Order status\004Partially refunded (HiPay)" => 'Parzialmente rimborsato (HiPay)',
+    "Order status\004Payment expired (HiPay)" => 'Pagamento scaduto (HiPay)',
   ),
 );

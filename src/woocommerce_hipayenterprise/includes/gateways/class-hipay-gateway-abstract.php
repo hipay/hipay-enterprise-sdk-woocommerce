@@ -75,6 +75,26 @@ class Hipay_Gateway_Abstract extends WC_Payment_Gateway
     private static $orderPayOrderResolved = false;
 
     /**
+     * @var bool
+     */
+    private static $commonConfigHooked = false;
+
+    /**
+     * @var bool
+     */
+    private static $commonScriptsHooked = false;
+
+    /**
+     * @var bool
+     */
+    private static $paypalVersionHooked = false;
+
+    /**
+     * @var bool
+     */
+    private static $hostedFieldsDataLocalized = false;
+
+    /**
      * @var
      */
     protected $paymentProduct;
@@ -130,26 +150,9 @@ class Hipay_Gateway_Abstract extends WC_Payment_Gateway
 
         $this->addActions();
 
-        // Only load classic checkout scripts if NOT using blocks checkout
-        // Blocks checkout uses its own React components
-        if (!$this->is_blocks_checkout()) {
-            if (!is_wc_endpoint_url('order-received')) {
-                Hipay_SRI_Helper_Curl::enqueue_sdk_with_sri(
-                    $this->confHelper->getPaymentGlobal()["sdk_js_url"],
-                    'hipay-js-hosted-fields-sdk',
-                    array(),
-                    'all',
-                    true
-                );
-            }
-
-            wp_enqueue_script(
-                'hipay-js-front',
-                plugins_url('/assets/js/frontend/hosted-fields.js', WC_HIPAYENTERPRISE_BASE_FILE),
-                array(),
-                'all',
-                true
-            );
+        if (!self::$commonScriptsHooked) {
+            self::$commonScriptsHooked = true;
+            add_action('wp_enqueue_scripts', array($this, 'enqueue_common_scripts'), 5);
         }
 
         $this->sandbox = $this->confHelper->getAccount()["global"]["sandbox_mode"];
@@ -158,11 +161,76 @@ class Hipay_Gateway_Abstract extends WC_Payment_Gateway
         $this->password = ($this->sandbox) ? $this->confHelper->getAccount()["sandbox"]["api_tokenjs_password_publickey_sandbox"]
             : $this->confHelper->getAccount()["production"]["api_tokenjs_password_publickey_production"];
 
-        add_action('wp_print_scripts', array($this, 'localize_common_config'), 4);
+        if (!self::$commonConfigHooked) {
+            self::$commonConfigHooked = true;
+            add_action('wp_print_scripts', array($this, 'localize_common_config'), 4);
+        }
+
+        if ($this->paymentProduct === "paypal" && !self::$paypalVersionHooked) {
+            self::$paypalVersionHooked = true;
+            add_action('wp_print_scripts', array($this, 'localize_paypal_version'), 4);
+        }
+    }
+
+    /**
+     *
+     * @return bool
+     */
+    protected function needsCommonConfig()
+    {
+        $needs = $this->isOrderPayPage()
+            || ((is_checkout() || is_add_payment_method_page()) && !is_order_received_page());
+
+        return (bool) apply_filters('hipay_needs_common_config', $needs, $this);
+    }
+
+    public function enqueue_common_scripts()
+    {
+        // Blocks checkout uses its own React components
+        if ($this->is_blocks_checkout() || !$this->needsCommonConfig()) {
+            return;
+        }
+
+        Hipay_SRI_Helper_Curl::enqueue_sdk_with_sri(
+            $this->confHelper->getPaymentGlobal()["sdk_js_url"],
+            'hipay-js-hosted-fields-sdk',
+            array(),
+            'all',
+            true
+        );
+
+        wp_enqueue_script(
+            'hipay-js-front',
+            plugins_url('/assets/js/frontend/hosted-fields.js', WC_HIPAYENTERPRISE_BASE_FILE),
+            array(),
+            'all',
+            true
+        );
+    }
+
+    protected function localizeHostedFieldsData()
+    {
+        if (self::$hostedFieldsDataLocalized) {
+            return;
+        }
+
+        self::$hostedFieldsDataLocalized = true;
+
+        wp_localize_script(
+            'hipay-js-front',
+            'hipay_hosted_fields_data',
+            array(
+                "amount" => $this->getCurrentPaymentContext()['total'],
+            )
+        );
     }
 
     public function localize_common_config()
     {
+        if (!wp_script_is('hipay-js-front', 'enqueued') || !$this->needsCommonConfig()) {
+            return;
+        }
+
         $hipay_config_data = array(
             "apiUsernameTokenJs" => $this->username,
             "apiPasswordTokenJs" => $this->password,
@@ -191,18 +259,19 @@ class Hipay_Gateway_Abstract extends WC_Payment_Gateway
             'hipay_config',
             $hipay_config_data
         );
+    }
 
-        if ($this->paymentProduct === "paypal") {
-            $paypalOptions = $this->getCachedPaypalOptions();
-
-            wp_localize_script(
-                'hipay-js-front',
-                'paypal_version',
-                ['v2' => !empty($paypalOptions['providerArchitectureVersion'])
-                    && $paypalOptions['providerArchitectureVersion'] === 'v1'
-                    && !empty($paypalOptions['payerId'])]
-            );
+    public function localize_paypal_version()
+    {
+        if (!wp_script_is('hipay-js-front', 'enqueued') || !$this->needsCommonConfig()) {
+            return;
         }
+
+        wp_localize_script(
+            'hipay-js-front',
+            'paypal_version',
+            ['v2' => $this->isPaypalV2()]
+        );
     }
 
     /**

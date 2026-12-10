@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 2.13.0
+
+- **Add** : Added Google Pay as payment method
+- **Fix** : Fixed order status not updated after a partial refund
+
 ## 2.12.1
 
 - **Fix** : Refined order data handling during checkout
